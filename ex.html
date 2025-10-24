@@ -1,0 +1,2496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PingMe - Chat Application</title>
+    <!-- Boxicons CSS for icons -->
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+    <!-- Font Awesome for the plus icon in status -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+
+    <style>
+      /* ==========================
+       :root - Light Mode Variables
+      ========================== */
+      :root {
+        --sidebar-color: #fff;
+        --icon-color: #707070;
+        --icon-hover: #695cfe;
+        --sidebar-width: 80px;
+        --icon-size: 28px;
+        --midsection-color: #fcfcfc;
+        --midsection-width: 400px;
+        --body-color: #e4e9f7;
+        --primary-color: #695cfe;
+        --primary-gradient: linear-gradient(135deg, #6a55ea 0%, #8055e8 100%);
+        --primary-color-light: #f6f5ff;
+        --primary-color-hover: #eef2f5;
+        --primary-color-dark: #5849d8;
+        --toggle-color: #ddd;
+        --text-color: #333; /* Darker text for better contrast */
+        --status-unread-border: #25d366; /* Green for new statuses */
+        --status-viewed-border: #aaa; /* Gray for viewed statuses */
+        --main-bg-color: #f0f2f5;
+        --sent-message-bg: #dcf8c6;
+        --received-message-bg: #fff;
+        --danger-color: #f44336;
+
+
+        --tran-02: all 0.2s ease;
+        --tran-03: all 0.3s ease-in-out;
+        --tran-04: all 0.4s ease;
+        --tran-05: all 0.5s ease;
+      }
+
+      /* ==========================
+       COMMON STYLES (Light & Dark)
+      ========================== */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: var(--body-color);
+        transition: background-color var(--tran-05);
+        overflow: hidden;
+      }
+
+      .container {
+        display: flex;
+        height: 100vh;
+        width: 100%;
+        position: relative;
+        margin-left: var(--sidebar-width);
+      }
+
+      ul {
+        list-style: none;
+      }
+      
+      button {
+          cursor: pointer;
+      }
+
+      /* ==========================
+       SIDEBAR
+      ========================== */
+      .sidebar {
+        flex-shrink: 0;
+      }
+
+      .sidebar nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: var(--sidebar-width);
+        height: 100vh;
+        background-color: var(--sidebar-color);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 20px 0;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        transition: background-color var(--tran-05);
+        z-index: 100;
+      }
+
+      .menu-links,
+      .bottom-links {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .menu-links li button,
+      .bottom-links li button {
+        background: none;
+        border: none;
+        color: var(--icon-color);
+        font-size: var(--icon-size);
+        transition: all 0.2s ease;
+        padding: 10px;
+        border-radius: 12px;
+      }
+
+      .menu-links li button:hover,
+      .bottom-links li button:hover {
+        color: var(--icon-hover);
+        transform: scale(1.1);
+      }
+
+      .menu-links li.active button {
+        color: var(--icon-hover);
+        background-color: var(--primary-color-light);
+      }
+      
+      .bottom-links .profile-avatar {
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          object-fit: cover;
+      }
+
+
+      /* ==========================
+       MIDSECTION
+      ========================== */
+      .midsection {
+        width: var(--midsection-width);
+        background-color: var(--midsection-color);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid #dee2e6;
+        flex-shrink: 0;
+        position: relative;
+      }
+      
+      .midsection-header {
+        padding: 20px 15px;
+        background: var(--primary-gradient);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        border-bottom: 1px solid var(--primary-color-dark);
+        position: relative;
+        z-index: 10;
+      }
+
+      .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        position: relative;
+      }
+
+      .logo {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #ffffff;
+      }
+      
+      .header-icons {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+      }
+      
+      .mobile-options {
+          display: none;
+      }
+      
+      .new-chat-container, .mobile-options {
+        position: relative;
+      }
+
+      .new-chat-btn, .mobile-options-btn {
+          background: none;
+          border: none;
+          font-size: 24px;
+          color: #ffffff;
+          padding: 5px;
+          border-radius: 8px;
+          transition: background-color 0.2s ease;
+      }
+      .new-chat-btn:hover, .mobile-options-btn:hover {
+          background-color: rgba(255,255,255,0.2);
+      }
+      
+      .new-chat-menu, .mobile-menu {
+          position: absolute;
+          top: 40px;
+          right: 0;
+          background-color: var(--sidebar-color);
+          border-radius: 8px;
+          box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+          z-index: 101;
+          width: 180px;
+          overflow: hidden;
+          display: none;
+          animation: fadeIn 0.2s ease-out;
+      }
+      
+       @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(-10px); }
+          to { opacity: 1; transform: translateY(0); }
+      }
+      
+      .new-chat-menu.active, .mobile-menu.active {
+          display: block;
+      }
+      
+      .new-chat-menu li, .mobile-menu li {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 12px 15px;
+          cursor: pointer;
+          color: var(--text-color);
+          font-size: 0.9rem;
+      }
+      .new-chat-menu li:hover, .mobile-menu li:hover {
+          background-color: var(--primary-color-hover);
+      }
+       .new-chat-menu li i, .mobile-menu li i {
+           font-size: 20px;
+           color: var(--icon-color);
+       }
+      
+
+      .search-box {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 15px;
+        background-color: rgba(255, 255, 255, 0.2);
+        border-radius: 25px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+      
+      .search-box i {
+        color: rgba(255, 255, 255, 0.8);
+      }
+
+      .search-box input {
+        flex: 1;
+        border: none;
+        outline: none;
+        background-color: transparent;
+        color: #ffffff;
+        font-size: 0.95em;
+        font-family: 'Inter', sans-serif;
+      }
+      
+       #new-group-content .search-box input, #contacts-list-view .search-box input {
+           color: var(--text-color);
+       }
+       #new-group-content .search-box i, #contacts-list-view .search-box i {
+           color: var(--icon-color);
+       }
+       #new-group-content .search-box, .contacts-list-view .search-box {
+           background-color: var(--primary-color-light);
+           border-color: var(--primary-color-light);
+           margin: 0 15px 15px;
+       }
+
+
+      .search-box input::placeholder {
+        color: rgba(255, 255, 255, 0.8);
+      }
+      
+      .content-panel {
+        flex-grow: 1;
+        overflow-y: auto;
+      }
+
+      .content-panel::-webkit-scrollbar {
+        width: 6px;
+      }
+      .content-panel::-webkit-scrollbar-thumb {
+        background-color: #ced4da;
+        border-radius: 3px;
+      }
+      
+      .content-panel {
+          display: none;
+          height: 100%;
+          flex-direction: column;
+      }
+      .content-panel.active {
+          display: flex;
+      }
+       #chats-content.active, #status-content.active, #contacts-content.active {
+           display: block;
+       }
+
+      .chat-list-items .chat {
+          animation: fadeInUp 0.5s ease-out forwards;
+          opacity: 0;
+      }
+      .chat-list-items .chat:nth-child(1) { animation-delay: 0.1s; }
+      .chat-list-items .chat:nth-child(2) { animation-delay: 0.2s; }
+      .chat-list-items .chat:nth-child(3) { animation-delay: 0.3s; }
+
+      @keyframes fadeInUp {
+          from {
+              opacity: 0;
+              transform: translateY(20px);
+          }
+          to {
+              opacity: 1;
+              transform: translateY(0);
+          }
+      }
+
+
+      /* ==========================
+       CHAT & CALLS LIST STYLES
+      ========================== */
+      .chat, .call, .settings-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 15px;
+        border-bottom: 1px solid var(--primary-color-light);
+        transition: background-color var(--tran-02);
+        cursor: pointer;
+      }
+
+      .chat:hover, .call:hover, .settings-item:hover {
+        background-color: var(--primary-color-hover);
+      }
+
+      .chat-img {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 12px;
+      }
+
+      .chat-info {
+        flex-grow: 1;
+        overflow: hidden;
+      }
+
+      .chat-name {
+        font-weight: 600;
+        color: var(--text-color);
+        font-size: 1rem;
+        margin-bottom: 2px;
+      }
+
+      .chat-message, .chat-name, .call-info p {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin: 0;
+      }
+
+      .chat-message, .call-info p {
+        color: var(--icon-color);
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      
+      .call-info .bx {
+        font-size: 1rem;
+      }
+      
+      .call-info .missed {
+          color: #ff4500;
+      }
+
+      .chat-time, .call-icon {
+        font-size: 0.75rem;
+        color: var(--icon-color);
+        margin-left: 10px;
+        align-self: flex-start;
+      }
+      
+      .call-icon {
+          font-size: 1.5rem;
+          color: var(--primary-color);
+      }
+
+      /* ==========================
+       STATUS SECTION STYLES
+      ========================== */
+      #status-content h3 {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--icon-color);
+        padding: 12px 16px;
+        background-color: var(--primary-color-light);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .status-link {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 12px 16px;
+        text-decoration: none;
+        color: inherit;
+        transition: background-color var(--tran-02);
+        cursor: pointer;
+      }
+
+      .status-link:hover {
+        background-color: var(--primary-color-hover);
+      }
+
+      .my_status {
+        position: relative;
+        flex-shrink: 0;
+      }
+
+      .my_status img {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid var(--status-viewed-border);
+        padding: 2px;
+      }
+
+      .my_status.recent img {
+        border-color: var(--status-unread-border);
+      }
+
+      .my_status .fa-plus {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        background: var(--primary-gradient);
+        color: white;
+        border-radius: 50%;
+        padding: 4px;
+        font-size: 0.8rem;
+        border: 2px solid var(--midsection-color);
+      }
+
+      .status_contact {
+        flex-grow: 1;
+      }
+
+      .status_contact h4 {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 2px;
+        color: var(--text-color);
+        padding: 0; 
+        background-color: transparent; 
+        text-transform: none; 
+      }
+
+      .status_contact p, .status_contact time {
+        font-size: 0.9rem;
+        color: var(--icon-color);
+        margin: 0;
+      }
+
+      /* ==========================
+       MAIN CHAT WINDOW
+      ========================== */
+      .mainsection {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--main-bg-color);
+        color: var(--icon-color);
+        position: relative;
+      }
+       .mainsection > .main-placeholder,
+       .mainsection > .chat-view,
+       .mainsection > .status-view,
+       .mainsection > .contacts-list-view {
+          display: none;
+          height: 100%;
+          flex-direction: column;
+       }
+       .mainsection > .active {
+           display: flex;
+       }
+       
+       .main-placeholder {
+           justify-content: center;
+           align-items: center;
+           text-align: center;
+       }
+
+      .main-placeholder .bx {
+        font-size: 80px;
+        margin-bottom: 20px;
+      }
+      .main-placeholder h2 {
+          font-size: 1.5rem;
+          color: var(--text-color);
+      }
+       .main-placeholder p {
+          font-size: 1rem;
+      }
+      
+      .chat-view {
+          flex-direction: column;
+      }
+      
+      .chat-header {
+          display: flex;
+          align-items: center;
+          padding: 10px 15px;
+          background-color: var(--sidebar-color);
+          box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+          flex-shrink: 0;
+          z-index: 5;
+      }
+      
+      .chat-header img {
+          width: 45px;
+          height: 45px;
+          border-radius: 50%;
+          margin-right: 15px;
+      }
+      
+      .chat-header-info {
+          flex-grow: 1;
+      }
+      
+      .chat-header-info h3 {
+          color: var(--text-color);
+          font-size: 1.1rem;
+          font-weight: 600;
+      }
+       .chat-header-info p {
+          color: var(--icon-color);
+          font-size: 0.8rem;
+       }
+       
+       .chat-header-icons button {
+           background: none;
+           border: none;
+           color: var(--icon-color);
+           font-size: 24px;
+           margin-left: 15px;
+       }
+       
+       .chat-body {
+           flex-grow: 1;
+           padding: 20px;
+           overflow-y: auto;
+           display: flex;
+           flex-direction: column;
+           gap: 10px;
+       }
+       
+       .message {
+           display: flex;
+           align-items: flex-start;
+           max-width: 70%;
+           position: relative;
+           animation: slideIn 0.3s ease-out;
+       }
+       
+       @keyframes slideIn {
+           from {
+               opacity: 0;
+               transform: translateY(10px);
+           }
+           to {
+                opacity: 1;
+               transform: translateY(0);
+           }
+       }
+       
+       .message-content {
+           background-color: var(--received-message-bg);
+           padding: 10px 15px;
+           border-radius: 18px;
+           color: var(--text-color);
+           word-wrap: break-word;
+           box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+       }
+        
+       .message-content .chat-attached-image {
+           max-width: 100%;
+           border-radius: 15px;
+           cursor: pointer;
+           display: block;
+           max-width: 250px;
+       }
+       
+       .message.sent {
+           align-self: flex-end;
+           flex-direction: row-reverse;
+       }
+       .message.sent .message-content {
+           background-color: var(--sent-message-bg);
+           border-bottom-right-radius: 4px;
+       }
+        .message.received .message-content {
+           border-bottom-left-radius: 4px;
+       }
+       
+      .message-options-btn {
+        background: none;
+        border: none;
+        color: var(--icon-color);
+        font-size: 18px;
+        padding: 5px;
+        margin: 0 5px;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.2s;
+       }
+       .message.sent:hover .message-options-btn {
+           opacity: 1;
+           visibility: visible;
+       }
+       .message-menu {
+           position: absolute;
+           top: 25px;
+           right: 25px;
+           background-color: var(--sidebar-color);
+           border-radius: 8px;
+           box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+           z-index: 10;
+           padding: 5px;
+           width: 120px;
+           display: none; /* Hidden by default */
+       }
+       .message-menu.active {
+           display: block;
+       }
+       .message-menu button {
+           background: none;
+           border: none;
+           color: var(--text-color);
+           padding: 8px 15px;
+           width: 100%;
+           text-align: left;
+           font-size: 0.9rem;
+           border-radius: 4px;
+       }
+       .message-menu button:hover {
+           background-color: var(--primary-color-hover);
+       }
+      
+      .file-message-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+      }
+      .file-icon {
+        font-size: 32px;
+        color: var(--primary-color);
+      }
+      .file-info {
+        display: flex;
+        flex-direction: column;
+      }
+      .file-name {
+        font-weight: 500;
+        color: var(--text-color);
+      }
+      .file-size {
+        font-size: 0.8rem;
+        color: var(--icon-color);
+      }
+
+
+       .chat-footer {
+           display: flex;
+           align-items: center;
+           padding: 10px 15px;
+           background-color: var(--sidebar-color);
+           border-top: 1px solid var(--primary-color-light);
+           position: relative;
+           flex-shrink: 0;
+       }
+       .chat-footer button {
+           background: none;
+           border: none;
+           color: var(--icon-color);
+           font-size: 26px;
+           padding: 5px;
+           flex-shrink: 0;
+           transition: transform 0.2s ease;
+       }
+       .chat-footer button:hover {
+           transform: scale(1.1);
+       }
+       
+       .chat-footer input {
+           flex-grow: 1;
+           height: 40px;
+           padding: 0 15px;
+           border-radius: 20px;
+           border: 1px solid transparent;
+           background-color: var(--primary-color-light);
+           outline: none;
+           color: var(--text-color);
+           font-family: 'Inter', sans-serif;
+           transition: border-color 0.2s ease;
+       }
+        .chat-footer input:focus {
+           border-color: var(--primary-color);
+        }
+       
+       .emoji-picker {
+           position: absolute;
+           bottom: 65px;
+           left: 15px;
+           background-color: var(--sidebar-color);
+           padding: 10px;
+           border-radius: 10px;
+           box-shadow: 0 -5px 15px rgba(0,0,0,0.1);
+           display: grid;
+           grid-template-columns: repeat(8, 1fr);
+           gap: 5px;
+           opacity: 0;
+           visibility: hidden;
+           transform: translateY(10px);
+           transition: all 0.3s ease;
+           z-index: 10;
+       }
+       
+       .emoji-picker.active {
+           opacity: 1;
+           visibility: visible;
+           transform: translateY(0);
+       }
+       
+       .emoji-picker span {
+           cursor: pointer;
+           font-size: 20px;
+           text-align: center;
+           padding: 5px;
+           border-radius: 5px;
+           transition: background-color 0.2s;
+       }
+       
+        .emoji-picker span:hover {
+            background-color: var(--primary-color-hover);
+        }
+
+      /* ==========================
+       STATUS VIEWER STYLES
+      ========================== */
+      .status-view {
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          background-color: #111;
+          padding: 15px;
+      }
+      
+      .status-header {
+          position: absolute;
+          top: 15px;
+          left: 15px;
+          right: 15px;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          z-index: 202;
+      }
+       .status-header .status-header-info {
+           display: flex;
+           align-items: center;
+           gap: 10px;
+           flex-grow: 1;
+       }
+      
+      .status-header-info img {
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+      }
+      
+      .status-header-info h4 {
+          color: #fff;
+          font-weight: 500;
+      }
+      .status-header-info time {
+          color: #ccc;
+          font-size: 0.8rem;
+      }
+
+      .status-options {
+        position: relative;
+      }
+
+      .status-options-btn {
+          background: none;
+          border: none;
+          color: #fff;
+          font-size: 24px;
+          display: none; /* Hidden by default */
+          padding: 5px;
+          margin-left: 10px;
+      }
+
+      .status-menu {
+           position: absolute;
+           top: 35px;
+           right: 0;
+           background-color: var(--sidebar-color);
+           border-radius: 8px;
+           box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+           z-index: 10;
+           padding: 5px;
+           width: 120px;
+           display: none; /* Hidden by default */
+      }
+      .status-menu.active {
+          display: block;
+      }
+       .status-menu button {
+           background: none;
+           border: none;
+           color: var(--text-color);
+           padding: 8px 15px;
+           width: 100%;
+           text-align: left;
+           font-size: 0.9rem;
+       }
+        .status-menu button:hover {
+           background-color: var(--primary-color-hover);
+       }
+
+      
+      .close-status-view {
+          background: none;
+          border: none;
+          color: #fff;
+          font-size: 30px;
+          z-index: 202;
+          padding: 5px;
+      }
+      
+      .status-progress-bars {
+          position: absolute;
+          top: 5px;
+          left: 15px;
+          right: 15px;
+          display: flex;
+          gap: 3px;
+          z-index: 201;
+      }
+      
+      .progress-bar {
+          flex: 1;
+          height: 3px;
+          background-color: rgba(255, 255, 255, 0.3);
+          border-radius: 2px;
+          overflow: hidden;
+      }
+      
+      .progress {
+          height: 100%;
+          background-color: #fff;
+          width: 0; /* Starts at 0 */
+      }
+      
+      .progress.active {
+          animation: fillProgress 5s linear forwards;
+      }
+      
+      @keyframes fillProgress {
+          from { width: 0; }
+          to { width: 100%; }
+      }
+
+      .status-image-container {
+          position: relative;
+          width: 100%;
+          height: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+      }
+      
+      .status-image {
+          max-width: 100%;
+          max-height: 90vh;
+          object-fit: contain;
+          border-radius: 5px;
+      }
+      
+      .status-nav {
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          width: 50%;
+          background: transparent;
+          border: none;
+          z-index: 203;
+      }
+      .status-nav.prev {
+          left: 0;
+      }
+      .status-nav.next {
+          right: 0;
+      }
+
+      /* ==========================
+       PROFILE & DELETE MODAL STYLES
+      ========================== */
+      .modal-overlay {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background-color: rgba(0, 0, 0, 0.5);
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          z-index: 1000;
+          opacity: 0;
+          visibility: hidden;
+          transition: opacity 0.3s ease, visibility 0.3s ease;
+      }
+
+      .modal-overlay.active {
+          opacity: 1;
+          visibility: visible;
+      }
+      
+      .modal-card {
+          background-color: var(--sidebar-color);
+          border-radius: 15px;
+          width: 90%;
+          max-width: 350px;
+          box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+          transform: scale(0.9);
+          transition: transform 0.3s ease;
+      }
+
+      .modal-overlay.active .modal-card {
+          transform: scale(1);
+      }
+      
+      .profile-card {
+          padding: 30px;
+          text-align: center;
+          position: relative;
+      }
+
+      #close-profile-modal {
+          position: absolute;
+          top: 15px;
+          right: 15px;
+          background: none;
+          border: none;
+          font-size: 24px;
+          color: var(--icon-color);
+      }
+      
+      .profile-card img {
+          width: 100px;
+          height: 100px;
+          border-radius: 50%;
+          object-fit: cover;
+          margin-bottom: 15px;
+          border: 4px solid var(--primary-color);
+      }
+      
+      .profile-card h2 {
+          color: var(--text-color);
+          margin-bottom: 5px;
+      }
+      
+      .profile-card p {
+          color: var(--text-secondary-color);
+          margin-bottom: 20px;
+      }
+      
+      .profile-card .about {
+          font-style: italic;
+          margin-bottom: 25px;
+      }
+      
+      .profile-card button.edit-btn {
+          background: var(--primary-gradient);
+          color: #fff;
+          border: none;
+          padding: 10px 20px;
+          border-radius: 20px;
+          font-weight: bold;
+          transition: all 0.2s;
+      }
+      
+      .profile-card button.edit-btn:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 4px 10px rgba(106, 85, 234, 0.4);
+      }
+      
+      .delete-card {
+          padding: 20px;
+      }
+      .delete-card h4 {
+          color: var(--text-color);
+          margin-bottom: 20px;
+          text-align: center;
+      }
+      .delete-card .delete-options {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+      }
+      .delete-card button {
+          background: none;
+          border: none;
+          padding: 12px;
+          font-weight: 500;
+          font-size: 0.9rem;
+          border-radius: 8px;
+          transition: background-color 0.2s;
+      }
+       .delete-card button:hover {
+          background-color: var(--primary-color-hover);
+       }
+       .delete-card #delete-for-everyone-btn {
+           color: var(--danger-color);
+       }
+        .delete-card #cancel-delete-btn {
+           color: var(--text-color);
+           margin-top: 5px;
+       }
+       
+       #toast-notification {
+            position: fixed;
+            bottom: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #333;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 25px;
+            z-index: 2000;
+            transition: bottom 0.5s ease;
+            font-size: 0.9rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+       }
+       #toast-notification.show {
+           bottom: 30px;
+       }
+
+
+      /* ==========================
+       SETTINGS PANELS STYLES
+      ========================== */
+      .settings-header {
+          display: flex;
+          align-items: center;
+          gap: 15px;
+          padding: 15px;
+          background-color: var(--sidebar-color);
+          border-bottom: 1px solid var(--primary-color-light);
+          height: 98px; /* Match other header */
+      }
+
+      .back-btn {
+          background: none;
+          border: none;
+          font-size: 24px;
+          color: var(--icon-color);
+      }
+
+      .settings-header h3 {
+          font-size: 1.2rem;
+          color: var(--text-color);
+      }
+
+      .profile-edit-area, .general-settings-area {
+          padding-top: 20px;
+      }
+
+      .profile-picture-edit {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          margin-bottom: 30px;
+          padding: 0 20px;
+      }
+
+      .profile-picture-edit img {
+          width: 120px;
+          height: 120px;
+          border-radius: 50%;
+          object-fit: cover;
+          margin-bottom: 15px;
+      }
+
+      .change-pic-btn {
+          background: none;
+          border: 1px solid var(--primary-color);
+          color: var(--primary-color);
+          padding: 8px 15px;
+          border-radius: 20px;
+          font-weight: bold;
+          display: flex;
+          align-items: center;
+          gap: 5px;
+      }
+
+      .profile-form {
+          padding: 0 20px;
+      }
+
+      .profile-form .form-group {
+          margin-bottom: 20px;
+      }
+
+      .profile-form label {
+          display: block;
+          color: var(--primary-color);
+          margin-bottom: 8px;
+          font-size: 0.9rem;
+      }
+
+      .profile-form input,
+      .profile-form textarea {
+          width: 100%;
+          padding: 10px;
+          border: none;
+          border-bottom: 2px solid var(--primary-color-light);
+          background-color: transparent;
+          color: var(--text-color);
+          font-size: 1rem;
+          font-family: inherit;
+          transition: border-color 0.3s;
+      }
+
+      .profile-form input:focus,
+      .profile-form textarea:focus {
+          outline: none;
+          border-bottom-color: var(--primary-color);
+      }
+
+      .profile-form textarea {
+          resize: vertical;
+          min-height: 80px;
+      }
+
+      .email-display {
+          color: var(--text-secondary-color);
+          font-size: 1rem;
+          padding: 10px 0;
+      }
+
+      .save-btn, .create-group-btn {
+          background: var(--primary-gradient);
+          color: #fff;
+          border: none;
+          padding: 12px 25px;
+          border-radius: 25px;
+          font-weight: bold;
+          font-size: 1rem;
+          display: block;
+          margin: 20px auto 0;
+          transition: all 0.2s;
+      }
+      .save-btn:hover, .create-group-btn:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 4px 10px rgba(106, 85, 234, 0.4);
+      }
+      
+      .create-group-btn {
+          position: absolute;
+          bottom: 20px;
+          right: 20px;
+          width: 56px;
+          height: 56px;
+          border-radius: 50%;
+          margin: 0;
+          padding: 0;
+          font-size: 24px;
+      }
+      
+      .settings-item .bx {
+          font-size: 24px;
+          color: var(--icon-color);
+          margin-right: 15px;
+      }
+      
+       .settings-item h4 {
+           font-size: 1rem;
+           color: var(--text-color);
+           font-weight: 500;
+       }
+
+      /* ==========================
+       NEW: CONTACTS HUB STYLES
+      ========================== */
+      .contacts-list-view {
+        flex-direction: column;
+      }
+
+      .contact-item {
+        display: flex;
+        align-items: center;
+        padding: 10px 15px;
+        border-bottom: 1px solid var(--primary-color-light);
+      }
+
+      .contact-item-info {
+        flex-grow: 1;
+        margin-left: 12px;
+      }
+      .contact-item-info h4 {
+        font-weight: 600;
+        color: var(--text-color);
+        font-size: 1rem;
+      }
+
+      .contact-item-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .contact-item-actions .btn-action {
+        background: none;
+        border: 1px solid var(--primary-color);
+        color: var(--primary-color);
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        transition: all 0.2s ease;
+      }
+
+      .contact-item-actions .btn-action:hover {
+        background-color: var(--primary-color);
+        color: #fff;
+      }
+
+      .contact-item-actions .btn-accept {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        color: #fff;
+      }
+      .contact-item-actions .btn-accept:hover {
+        background-color: var(--primary-color-dark);
+      }
+
+      .contact-item-actions .btn-decline {
+        border-color: var(--icon-color);
+        color: var(--icon-color);
+      }
+      .contact-item-actions .btn-decline:hover {
+        background-color: var(--icon-color);
+        color: var(--sidebar-color);
+      }
+
+      /* ==========================
+       DARK MODE
+      ========================== */
+      body.dark {
+        --sidebar-color: #242526;
+        --icon-color: #aebac1;
+        --icon-hover: #8093ff;
+        --midsection-color: #1c1e1f;
+        --body-color: #18191a;
+        --primary-color: #6A55EA;
+        --primary-color-light: #2c2d2e;
+        --primary-color-hover: #3a3b3c;
+        --text-color: #e4e6eb;
+        --text-secondary-color: #b0b3b8;
+        --status-viewed-border: #4a4a4a;
+        --main-bg-color: #121212;
+        --sent-message-bg: #264a25;
+        --received-message-bg: #3a3b3c;
+      }
+      body.dark .midsection {
+        border-right: 1px solid #3a3b3c;
+      }
+      body.dark .midsection-header {
+        border-bottom: 1px solid #1c1e1f;
+      }
+      body.dark .chat, body.dark .call, body.dark .settings-item, body.dark .contact-item {
+         border-bottom: 1px solid #3a3b3c;
+      }
+
+
+      /* ==========================
+       RESPONSIVE DESIGN
+      ========================== */
+      @media (max-width: 768px) {
+        body {
+            overflow: hidden; /* Prevent scrolling on mobile body */
+        }
+        .container {
+            flex-direction: column; 
+            margin-left: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .sidebar {
+            order: 2; /* Move sidebar to the bottom */
+        }
+
+        .sidebar nav {
+            position: fixed;
+            width: 100%;
+            height: 60px;
+            bottom: 0;
+            top: auto;
+            left: 0;
+            flex-direction: row;
+            padding: 0;
+            box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .menu-links {
+            flex-direction: row;
+            justify-content: space-around;
+            width: 100%;
+            gap: 0;
+        }
+
+        .bottom-links {
+            display: none !important;
+        }
+        
+        .midsection {
+            order: 1; /* Move midsection to the top */
+            width: 100%;
+            height: 100%; /* Take full available height */
+            border: none;
+            margin-bottom: 0;
+            position: absolute;
+            transition: transform 0.3s ease-in-out;
+            transform: translateX(0);
+        }
+        
+        .container.mobile-chat-active .midsection {
+            transform: translateX(-100%);
+        }
+        
+        .mobile-options {
+            display: block;
+        }
+        
+        .header-icons .new-chat-btn {
+            display: none;
+        }
+
+        .mainsection {
+            display: flex;
+            position: absolute;
+            width: 100%;
+            height: calc(100% - 60px);
+            top: 0;
+            left: 0;
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+        }
+        .container.mobile-chat-active .mainsection {
+            transform: translateX(0);
+        }
+
+        .chat-header .back-btn {
+            display: block;
+            margin-right: 10px;
+        }
+      }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ========================== SIDEBAR ========================== -->
+        <aside class="sidebar">
+            <nav>
+                <ul class="menu-links">
+                    <li id="chats-tab" class="active">
+                        <button aria-label="Chats">
+                            <i class="bx bx-chat icon"></i>
+                        </button>
+                    </li>
+                    <li id="status-tab">
+                        <button aria-label="Status">
+                            <i class="bx bx-check-circle icon"></i>
+                        </button>
+                    </li>
+                    <!-- MODIFIED: "Calls" tab is now "Contacts" -->
+                    <li id="contacts-tab">
+                        <button aria-label="Contacts">
+                           <i class='bx bxs-contact icon'></i>
+                        </button>
+                    </li>
+                </ul>
+                <ul class="bottom-links">
+                    <li>
+                        <button id="profile-button" aria-label="Profile">
+                            <img src="https://placehold.co/40x40/695cfe/ffffff?text=A" alt="Your profile picture" class="profile-avatar user-profile-pic">
+                        </button>
+                    </li>
+                    <li class="toggle-mode">
+                        <button aria-label="Toggle dark mode">
+                            <i id="modeIcon" class="bx bx-moon icon"></i>
+                        </button>
+                    </li>
+                    <li>
+                        <button id="settings-button" aria-label="Settings">
+                            <i class="bx bx-cog icon"></i>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- ======================= MIDDLE SECTION (LISTS) ======================= -->
+        <section class="midsection">
+            <!-- This header is only for tabs, it gets hidden for settings -->
+            <header id="main-midsection-header" class="midsection-header">
+                <div class="header-content">
+                    <div class="logo">PingMe</div>
+                    <div class="header-icons">
+                        <button id="new-chat-btn" class="new-chat-btn"><i class='bx bxs-edit'></i></button>
+                        <div class="mobile-options">
+                             <button id="mobile-menu-btn" class="mobile-options-btn"><i class='bx bx-dots-vertical-rounded'></i></button>
+                             <div class="mobile-menu" id="mobile-menu">
+                                 <ul>
+                                     <li id="mobile-new-group"><i class='bx bx-group'></i> New Group</li>
+                                     <li id="mobile-new-contact"><i class='bx bx-user-plus'></i> New Contact</li>
+                                     <li id="mobile-profile-btn"><i class='bx bx-user'></i> Profile</li>
+                                     <li id="mobile-darkmode-btn">
+                                         <i class='bx bx-moon'></i>
+                                         <span>Dark Mode</span>
+                                     </li>
+                                     <li id="mobile-settings-btn"><i class='bx bx-cog'></i> Settings</li>
+                                 </ul>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="search-box">
+                    <i class="bx bx-search icon"></i>
+                    <input type="text" placeholder="Search..." />
+                </div>
+                 <div class="new-chat-menu" id="new-chat-menu">
+                     <ul>
+                         <li id="menu-new-group"><i class='bx bx-group'></i> New Group</li>
+                         <li id="menu-new-contact"><i class='bx bx-user-plus'></i> New Contact</li>
+                     </ul>
+                 </div>
+            </header>
+            
+            <!-- CHATS CONTENT PANEL -->
+            <div id="chats-content" class="content-panel active">
+                <ul class="chat-list-items">
+                     <li class="chat" data-name="Liam" data-img="https://placehold.co/50x50/ffa500/ffffff?text=L">
+                         <img src="https://placehold.co/50x50/ffa500/ffffff?text=L" alt="Liam's profile picture" class="chat-img" />
+                         <div class="chat-info">
+                             <h3 class="chat-name">Liam</h3>
+                             <p class="chat-message">See you tomorrow!</p>
+                         </div>
+                         <time class="chat-time">10:45</time>
+                     </li>
+                     <li class="chat" data-name="Sophia" data-img="https://placehold.co/50x50/3cb371/ffffff?text=S">
+                         <img src="https://placehold.co/50x50/3cb371/ffffff?text=S" alt="Sophia's profile picture" class="chat-img" />
+                         <div class="chat-info">
+                             <h3 class="chat-name">Sophia</h3>
+                             <p class="chat-message">Thanks for the help.</p>
+                         </div>
+                         <time class="chat-time">10:30</time>
+                     </li>
+                </ul>
+            </div>
+
+            <!-- STATUS CONTENT PANEL -->
+            <div id="status-content" class="content-panel">
+                 <ul>
+                     <li id="add-status-link" class="status-link" data-name="My status" data-img="https://placehold.co/50x50/695cfe/ffffff?text=A">
+                         <div class="my_status">
+                             <img src="https://placehold.co/50x50/695cfe/ffffff?text=A" alt="Your profile picture" class="user-profile-pic">
+                             <i class="fa fa-plus" aria-hidden="true"></i>
+                         </div>
+                         <div class="status_contact">
+                             <h4>My status</h4>
+                             <p>Tap to add or view status</p>
+                         </div>
+                     </li>
+                 </ul>
+                 <h3>Recent updates</h3>
+                 <ul>
+                     <li class="status-link" data-name="Sophia" data-img="https://placehold.co/50x50/3cb371/ffffff?text=S">
+                         <div class="my_status recent">
+                             <img src="https://placehold.co/50x50/3cb371/ffffff?text=S" alt="Sophia's status" />
+                         </div>
+                         <div class="status_contact">
+                             <h4>Sophia</h4>
+                             <time>5 minutes ago</time>
+                         </div>
+                     </li>
+                 </ul>
+            </div>
+            
+            <!-- NEW: CONTACTS HUB CONTENT PANEL (replaces old calls panel) -->
+            <div id="contacts-content" class="content-panel">
+                <ul class="settings-list">
+                    <li class="settings-item contact-category" data-category="requests">
+                        <i class='bx bx-user-plus'></i>
+                        <h4>Friend Requests</h4>
+                    </li>
+                    <li class="settings-item contact-category" data-category="suggestions">
+                        <i class='bx bx-bulb'></i>
+                        <h4>Suggestions</h4>
+                    </li>
+                    <li class="settings-item contact-category" data-category="friends">
+                        <i class='bx bx-group'></i>
+                        <h4>Friends</h4>
+                    </li>
+                    <li class="settings-item contact-category" data-category="blocked">
+                        <i class='bx bx-block'></i>
+                        <h4>Blocked</h4>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- PROFILE EDIT PANEL -->
+            <div id="profile-settings-content" class="content-panel">
+                 <header class="settings-header">
+                     <button id="back-button-profile" class="back-btn" aria-label="Go back"><i class='bx bx-arrow-back'></i></button>
+                     <h3>Profile</h3>
+                 </header>
+                 <div class="profile-edit-area">
+                     <div class="profile-picture-edit">
+                         <img src="https://placehold.co/120x120/695cfe/ffffff?text=A" alt="Your profile picture" class="user-profile-pic">
+                         <button class="change-pic-btn"><i class='bx bx-camera'></i> Change Picture</button>
+                     </div>
+                     <form class="profile-form">
+                         <div class="form-group">
+                             <label for="profile-name">Your Name</label>
+                             <input type="text" id="profile-name" value="Alex Smith">
+                         </div>
+                         <div class="form-group">
+                             <label for="profile-about">About</label>
+                             <textarea id="profile-about">Focused on creating beautiful and intuitive digital experiences.</textarea>
+                         </div>
+                          <div class="form-group">
+                             <label>Email</label>
+                             <p class="email-display">alex.smith@example.com</p>
+                         </div>
+                         <button type="submit" class="save-btn">Save Changes</button>
+                     </form>
+                 </div>
+            </div>
+            
+            <!-- GENERAL SETTINGS PANEL -->
+            <div id="general-settings-content" class="content-panel">
+                 <header class="settings-header">
+                     <button id="back-button-settings" class="back-btn" aria-label="Go back"><i class='bx bx-arrow-back'></i></button>
+                     <h3>Settings</h3>
+                 </header>
+                 <div class="general-settings-area">
+                     <ul>
+                         <li class="settings-item">
+                             <i class='bx bxs-bell'></i>
+                             <h4>Notifications</h4>
+                         </li>
+                         <li class="settings-item">
+                             <i class='bx bxs-lock-alt'></i>
+                             <h4>Privacy</h4>
+                         </li>
+                         <li class="settings-item">
+                             <i class='bx bxs-paint'></i>
+                             <h4>Appearance</h4>
+                         </li>
+                         <li class="settings-item">
+                             <i class='bx bxs-help-circle'></i>
+                             <h4>Help</h4>
+                         </li>
+                     </ul>
+                 </div>
+            </div>
+            
+             <!-- NEW CONTACT PANEL -->
+             <div id="new-contact-content" class="content-panel">
+                 <header class="settings-header">
+                     <button id="back-button-contact" class="back-btn" aria-label="Go back"><i class='bx bx-arrow-back'></i></button>
+                     <h3>New Contact</h3>
+                 </header>
+                 <div class="profile-edit-area">
+                     <form class="profile-form">
+                         <div class="form-group">
+                             <label for="contact-firstname">First Name</label>
+                             <input type="text" id="contact-firstname">
+                         </div>
+                          <div class="form-group">
+                             <label for="contact-lastname">Last Name</label>
+                             <input type="text" id="contact-lastname">
+                         </div>
+                         <div class="form-group">
+                             <label for="contact-phone">Phone</label>
+                             <input type="tel" id="contact-phone">
+                         </div>
+                         <button type="submit" class="save-btn">Save Contact</button>
+                     </form>
+                 </div>
+             </div>
+            
+             <!-- NEW GROUP PANEL -->
+             <div id="new-group-content" class="content-panel">
+                 <header class="settings-header">
+                     <button id="back-button-group" class="back-btn" aria-label="Go back"><i class='bx bx-arrow-back'></i></button>
+                     <h3>New Group</h3>
+                 </header>
+                 <div class="profile-edit-area">
+                      <div class="profile-picture-edit">
+                         <img src="https://placehold.co/120x120/695cfe/ffffff?text=G" alt="Group picture" id="new-group-pic">
+                         <button class="change-pic-btn" id="new-group-pic-btn"><i class='bx bx-camera'></i> Add Group Icon</button>
+                     </div>
+                     <form class="profile-form">
+                          <div class="form-group">
+                             <label for="group-name">Group Name</label>
+                             <input type="text" id="group-name">
+                         </div>
+                     </form>
+                 </div>
+                 <div class="contact-list-for-group">
+                     <div class="search-box">
+                         <i class="bx bx-search icon"></i>
+                         <input type="text" placeholder="Search contacts...">
+                     </div>
+                      <ul class="chat-list-items">
+                          <li class="chat">
+                              <img src="https://placehold.co/50x50/ffa500/ffffff?text=L" alt="Liam's profile picture" class="chat-img" />
+                              <div class="chat-info">
+                                  <h3 class="chat-name">Liam</h3>
+                              </div>
+                              <input type="checkbox" class="contact-checkbox">
+                          </li>
+                         <li class="chat">
+                             <img src="https://placehold.co/50x50/3cb371/ffffff?text=S" alt="Sophia's profile picture" class="chat-img" />
+                             <div class="chat-info">
+                                 <h3 class="chat-name">Sophia</h3>
+                             </div>
+                             <input type="checkbox" class="contact-checkbox">
+                         </li>
+                      </ul>
+                 </div>
+                 <button class="create-group-btn"><i class='bx bx-check'></i></button>
+             </div>
+
+
+        </section>
+        
+        <!-- ======================= MAIN CHAT SECTION ======================= -->
+        <main class="mainsection">
+             <div class="main-placeholder active">
+                 <i class='bx bxs-message-rounded-dots'></i>
+                 <h2>PingMe for Web</h2>
+                 <p>Select a chat to start messaging.</p>
+             </div>
+             
+             <div class="chat-view">
+                 <header class="chat-header">
+                     <button class="back-btn mobile-back-btn" style="display: none;"><i class='bx bx-arrow-back'></i></button>
+                     <img src="" alt="Profile picture" id="chat-header-img">
+                     <div class="chat-header-info">
+                         <h3 id="chat-header-name"></h3>
+                         <p>online</p>
+                     </div>
+                     <div class="chat-header-icons">
+                         <button><i class='bx bx-phone'></i></button>
+                         <button><i class='bx bx-video'></i></button>
+                         <button><i class='bx bx-dots-vertical-rounded'></i></button>
+                     </div>
+                 </header>
+                 <div class="chat-body" id="chat-body">
+                     <!-- Messages will be injected here -->
+                 </div>
+                 <footer class="chat-footer">
+                     <div class="emoji-picker" id="emoji-picker"></div>
+                     <button id="emoji-btn"><i class='bx bx-smile'></i></button>
+                     <button id="attach-file-btn"><i class='bx bx-paperclip'></i></button>
+                     <input type="text" id="message-input" placeholder="Type a message...">
+                     <button id="send-btn"><i class='bx bxs-send'></i></button>
+                 </footer>
+             </div>
+             
+             <div class="status-view">
+                 <div class="status-progress-bars" id="status-progress-bars"></div>
+                 <header class="status-header">
+                     <div class="status-header-info">
+                         <img src="" alt="Profile picture" id="status-user-img">
+                         <div>
+                             <h4 id="status-user-name"></h4>
+                             <time id="status-time"></time>
+                         </div>
+                     </div>
+                     <div class="status-options">
+                         <button class="status-options-btn" id="status-options-btn"><i class='bx bx-dots-vertical-rounded'></i></button>
+                         <div class="status-menu" id="status-menu">
+                             <button id="delete-status-btn">Delete</button>
+                         </div>
+                     </div>
+                     <button class="close-status-view" id="close-status-view">&times;</button>
+                 </header>
+
+                 <div class="status-image-container">
+                     <img src="" alt="Status" class="status-image" id="status-image">
+                     <button class="status-nav prev" id="status-prev"></button>
+                     <button class="status-nav next" id="status-next"></button>
+                 </div>
+             </div>
+
+             <!-- NEW: CONTACTS LIST VIEW -->
+             <div class="contacts-list-view">
+                <header class="chat-header">
+                    <button class="back-btn mobile-back-btn" style="display: none;"><i class='bx bx-arrow-back'></i></button>
+                    <div class="chat-header-info">
+                        <h3 id="contact-list-title">Contacts</h3>
+                    </div>
+                </header>
+                <div class="search-box">
+                    <i class="bx bx-search icon"></i>
+                    <input type="text" placeholder="Search in this list..." />
+                </div>
+                <div style="overflow-y: auto; flex-grow: 1;">
+                    <ul class="chat-list-items" id="contact-list-container">
+                        <!-- Contact items will be injected here by JavaScript -->
+                    </ul>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- ======================= PROFILE MODAL ======================= -->
+    <div id="profile-modal" class="modal-overlay">
+        <div class="profile-card modal-card">
+            <button id="close-profile-modal" aria-label="Close profile"><i class='bx bx-x'></i></button>
+            <img src="https://placehold.co/100x100/695cfe/ffffff?text=A" alt="Your profile picture" class="user-profile-pic">
+            <h2>Alex Smith</h2>
+            <p>alex.smith@example.com</p>
+            <p class="about">"Focused on creating beautiful and intuitive digital experiences."</p>
+            <button class="edit-btn">Edit Profile</button>
+        </div>
+    </div>
+    
+    <!-- ======================= DELETE CONFIRMATION MODAL ======================= -->
+    <div id="delete-modal" class="modal-overlay">
+        <div class="delete-card modal-card">
+            <h4>Delete Message?</h4>
+            <div class="delete-options">
+                 <button id="delete-for-me-btn">DELETE FOR ME</button>
+                 <button id="delete-for-everyone-btn">DELETE FOR EVERYONE</button>
+            </div>
+            <button id="cancel-delete-btn">CANCEL</button>
+        </div>
+    </div>
+    
+    <div id="toast-notification"></div>
+
+
+    <!-- Hidden file inputs -->
+    <input type="file" id="profile-pic-input" accept="image/*" style="display: none;">
+    <input type="file" id="status-pic-input" accept="image/*" style="display: none;">
+    <input type="file" id="chat-file-input" accept="image/*,.pdf,.doc,.docx,.txt" style="display: none;">
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.querySelector('.container');
+            const tabs = document.querySelectorAll('.menu-links li');
+            const contentPanels = document.querySelectorAll('.content-panel');
+            const midsectionHeader = document.getElementById('main-midsection-header');
+            const profileSettingsPanel = document.getElementById('profile-settings-content');
+            const generalSettingsPanel = document.getElementById('general-settings-content');
+            let lastActiveTabId = 'chats-tab';
+
+            function showPanel(panelToShow) {
+                midsectionHeader.style.display = 'none';
+                contentPanels.forEach(p => p.classList.remove('active'));
+                tabs.forEach(t => t.classList.remove('active')); // Fix for active state
+                panelToShow.classList.add('active');
+            }
+            
+            function showMainTabs() {
+                contentPanels.forEach(p => p.classList.remove('active'));
+                midsectionHeader.style.display = 'block';
+                // Deactivate all tabs first
+                tabs.forEach(t => t.classList.remove('active'));
+                // Then activate the correct one
+                const activeTab = document.getElementById(lastActiveTabId);
+                if (activeTab) {
+                    activeTab.classList.add('active');
+                    const contentId = lastActiveTabId.replace('-tab', '-content');
+                    document.getElementById(contentId)?.classList.add('active');
+                }
+            }
+
+
+            // --- TAB SWITCHING LOGIC ---
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    lastActiveTabId = tab.id;
+                    showMainTabs();
+                    // On mobile, if we switch tabs, ensure we are not in chat view
+                     if (window.innerWidth <= 768) {
+                         container.classList.remove('mobile-chat-active');
+                     }
+                });
+            });
+
+            // --- DARK MODE TOGGLE LOGIC ---
+            const toggleModeButton = document.querySelector('.toggle-mode button');
+            const body = document.querySelector('body');
+            const modeIcon = document.getElementById('modeIcon');
+
+            function toggleDarkMode(){
+                 body.classList.toggle('dark');
+                 const isDark = body.classList.contains('dark');
+                 modeIcon.className = isDark ? 'bx bx-sun icon' : 'bx bx-moon icon';
+                 
+                 const mobileDarkBtn = document.getElementById('mobile-darkmode-btn');
+                 mobileDarkBtn.querySelector('i').className = isDark ? 'bx bx-sun' : 'bx bx-moon';
+                 mobileDarkBtn.querySelector('span').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+            }
+
+            toggleModeButton.addEventListener('click', toggleDarkMode);
+            
+            // --- PROFILE & SETTINGS LOGIC ---
+            const profileButton = document.getElementById('profile-button');
+            const profileModal = document.getElementById('profile-modal');
+            const closeProfileModal = document.getElementById('close-profile-modal');
+            const editProfileButton = document.querySelector('.edit-btn');
+            const backButtonProfile = document.getElementById('back-button-profile');
+            const settingsButton = document.getElementById('settings-button');
+            const backButtonSettings = document.getElementById('back-button-settings');
+            
+            profileButton.addEventListener('click', () => {
+                if (!profileSettingsPanel.classList.contains('active')) {
+                    profileModal.classList.add('active');
+                }
+            });
+
+            closeProfileModal.addEventListener('click', () => profileModal.classList.remove('active'));
+            profileModal.addEventListener('click', (e) => (e.target.id === 'profile-modal') && profileModal.classList.remove('active'));
+
+            editProfileButton.addEventListener('click', () => {
+                profileModal.classList.remove('active');
+                showPanel(profileSettingsPanel);
+            });
+            
+            settingsButton.addEventListener('click', () => showPanel(generalSettingsPanel));
+
+            backButtonProfile.addEventListener('click', showMainTabs);
+            backButtonSettings.addEventListener('click', showMainTabs);
+            
+            // --- CHAT VIEW LOGIC ---
+            const mainSection = document.querySelector('.mainsection');
+            const chatListItems = document.querySelectorAll('.chat');
+            const mainPlaceholder = document.querySelector('.main-placeholder');
+            const chatView = document.querySelector('.chat-view');
+            const chatHeaderName = document.getElementById('chat-header-name');
+            const chatHeaderImg = document.getElementById('chat-header-img');
+            const chatBody = document.getElementById('chat-body');
+            const messageInput = document.getElementById('message-input');
+            const sendBtn = document.getElementById('send-btn');
+            const attachFileBtn = document.getElementById('attach-file-btn');
+            const chatFileInput = document.getElementById('chat-file-input');
+            const contactsView = document.querySelector('.contacts-list-view'); // NEW
+            
+            const emojis = ['😀', '😂', '😍', '🤔', '😎', '😢', '😡', '👍', '❤️', '🎉', '🔥', '🚀', '🌟', '💡', '🙏', '💯'];
+            const emojiPicker = document.getElementById('emoji-picker');
+            emojis.forEach(emoji => {
+                const span = document.createElement('span');
+                span.textContent = emoji;
+                span.addEventListener('click', () => {
+                    messageInput.value += emoji;
+                    messageInput.focus();
+                });
+                emojiPicker.appendChild(span);
+            });
+            
+            const emojiBtn = document.getElementById('emoji-btn');
+            emojiBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                emojiPicker.classList.toggle('active');
+            });
+            
+            // --- GLOBAL CLICK LISTENER TO CLOSE MENUS ---
+            document.addEventListener('click', (e) => {
+                // Close emoji picker
+                if (emojiPicker.classList.contains('active') && !emojiPicker.contains(e.target) && !emojiBtn.contains(e.target)) {
+                    emojiPicker.classList.remove('active');
+                }
+                 // Close all open message menus
+                document.querySelectorAll('.message-menu.active').forEach(menu => {
+                    if (!menu.closest('.message-options').contains(e.target)) {
+                        menu.classList.remove('active');
+                    }
+                });
+                // Close status menu
+                const statusMenu = document.getElementById('status-menu');
+                const statusOptionsBtn = document.getElementById('status-options-btn');
+                 if (statusMenu.classList.contains('active') && !statusMenu.contains(e.target) && !statusOptionsBtn.contains(e.target)) {
+                     statusMenu.classList.remove('active');
+                 }
+                  // Close mobile menu
+                 const mobileMenu = document.getElementById('mobile-menu');
+                 const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+                  if (mobileMenu && mobileMenu.classList.contains('active') && !mobileMenu.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
+                      mobileMenu.classList.remove('active');
+                  }
+                   // Close new chat menu
+                 const newChatMenu = document.getElementById('new-chat-menu');
+                 const newChatBtn = document.getElementById('new-chat-btn');
+                  if (newChatMenu && newChatMenu.classList.contains('active') && !newChatMenu.contains(e.target) && !newChatBtn.contains(e.target)) {
+                      newChatMenu.classList.remove('active');
+                  }
+            });
+
+            const sampleMessages = {
+                "Liam": [ { id: 1, from: "contact", text: "Hey! Are we still on for lunch?" }, { id: 2, from: "me", text: "Absolutely! 1 PM at The Corner Cafe?" }, { id: 3, from: "contact", text: "Perfect. See you tomorrow!" }, ],
+                "Sophia": [ { id: 4, from: "contact", text: "Did you get the files I sent over?" }, { id: 5, from: "me", text: "Yes, I did. Thanks for the help." }, ]
+            };
+            
+            let editingMessage = null; // To keep track of the message being edited
+
+            function createMessageElement(message) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${message.from === 'me' ? 'sent' : 'received'}`;
+                messageDiv.dataset.messageId = message.id;
+                
+                let optionsButtonHTML = '';
+                if (message.from === 'me') {
+                    optionsButtonHTML = `
+                    <div class="message-options">
+                        <button class="message-options-btn"><i class='bx bx-chevron-down'></i></button>
+                        <div class="message-menu">
+                            <button class="edit-msg-btn">Edit</button>
+                            <button class="delete-msg-btn">Delete</button>
+                        </div>
+                    </div>`;
+                }
+                
+                let contentHTML = '';
+                if (message.type === 'image') {
+                    contentHTML = `<img src="${message.content}" alt="Attached image" class="chat-attached-image">`;
+                } else if (message.type === 'file') {
+                    contentHTML = `
+                         <div class="file-message-container">
+                             <i class='bx bxs-file-blank file-icon'></i>
+                             <div class="file-info">
+                                 <span class="file-name">${message.content.name}</span>
+                                 <span class="file-size">${message.content.size}</span>
+                             </div>
+                         </div>`;
+                }
+                else {
+                    contentHTML = message.text;
+                }
+
+                messageDiv.innerHTML = `
+                    <div class="message-content">${contentHTML}</div>
+                    ${optionsButtonHTML}
+                `;
+
+                if (message.from === 'me') {
+                    const optionsBtn = messageDiv.querySelector('.message-options-btn');
+                    const menu = messageDiv.querySelector('.message-menu');
+                    const editBtn = messageDiv.querySelector('.edit-msg-btn');
+                    const deleteBtn = messageDiv.querySelector('.delete-msg-btn');
+
+                    if(optionsBtn) {
+                        optionsBtn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            document.querySelectorAll('.message-menu.active').forEach(m => {
+                                if (m !== menu) m.classList.remove('active');
+                            });
+                            menu.classList.toggle('active');
+                        });
+                    }
+                    
+                   if(deleteBtn) {
+                        deleteBtn.addEventListener('click', () => {
+                            menu.classList.remove('active');
+                            showDeleteModal(messageDiv);
+                        });
+                   }
+                    
+                    if(editBtn) {
+                        editBtn.addEventListener('click', () => {
+                            if (message.type !== 'text') return; // Can only edit text
+                            menu.classList.remove('active');
+                            editingMessage = messageDiv;
+                            messageInput.value = messageDiv.querySelector('.message-content').textContent;
+                            messageInput.focus();
+                        });
+                    }
+                }
+
+                if (message.type === 'file') {
+                    const fileContainer = messageDiv.querySelector('.file-message-container');
+                    fileContainer.addEventListener('click', () => {
+                        showToast(`Simulating download for: ${message.content.name}`);
+                    });
+                }
+                
+                return messageDiv;
+            }
+            
+            function sendMessage(messageObject) {
+                 if (editingMessage && messageObject.text) {
+                     editingMessage.querySelector('.message-content').textContent = messageObject.text;
+                     editingMessage = null;
+                 } else {
+                     chatBody.appendChild(createMessageElement(messageObject));
+                 }
+                 messageInput.value = '';
+                 chatBody.scrollTop = chatBody.scrollHeight;
+            }
+
+            sendBtn.addEventListener('click', () => {
+                const text = messageInput.value.trim();
+                if(text) sendMessage({ id: Date.now(), from: 'me', type: 'text', text: text });
+            });
+            messageInput.addEventListener('keypress', (e) => {
+                 const text = messageInput.value.trim();
+                if (e.key === 'Enter' && text) sendMessage({ id: Date.now(), from: 'me', type: 'text', text: text });
+            });
+
+            attachFileBtn.addEventListener('click', () => chatFileInput.click());
+            chatFileInput.addEventListener('change', (event) => {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                       sendMessage({ id: Date.now(), from: 'me', type: 'image', content: e.target.result });
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    sendMessage({
+                        id: Date.now(),
+                        from: 'me',
+                        type: 'file',
+                        content: { name: file.name, size: formatFileSize(file.size) }
+                    });
+                }
+                event.target.value = ''; // Reset for next selection
+            });
+
+            function formatFileSize(bytes, decimals = 2) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const dm = decimals < 0 ? 0 : decimals;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+            }
+            
+            // --- CENTRALIZED VIEW SWITCHER ---
+            function showMainView(viewName) {
+                 mainPlaceholder.classList.remove('active');
+                 chatView.classList.remove('active');
+                 statusView.classList.remove('active');
+                 contactsView.classList.remove('active');
+                 
+                 if(viewName === 'chat') chatView.classList.add('active');
+                 else if (viewName === 'status') statusView.classList.add('active');
+                 else if (viewName === 'contacts') contactsView.classList.add('active');
+                 else mainPlaceholder.classList.add('active');
+            }
+
+            chatListItems.forEach(chat => {
+                chat.addEventListener('click', () => {
+                    const name = chat.dataset.name;
+                    const img = chat.dataset.img;
+                    
+                    if (window.innerWidth <= 768) {
+                        container.classList.add('mobile-chat-active');
+                    }
+                    
+                    showMainView('chat');
+                    
+                    chatHeaderName.textContent = name;
+                    chatHeaderImg.src = img;
+                    
+                    chatBody.innerHTML = '';
+                    sampleMessages[name]?.forEach(msg => {
+                        chatBody.appendChild(createMessageElement(msg));
+                    });
+                     chatBody.scrollTop = chatBody.scrollHeight;
+                });
+            });
+            
+            // --- STATUS VIEW LOGIC ---
+            const statusLinks = document.querySelectorAll('.status-link');
+            const statusView = document.querySelector('.status-view');
+            const closeStatusBtn = document.getElementById('close-status-view');
+            const statusUserImg = document.getElementById('status-user-img');
+            const statusUserName = document.getElementById('status-user-name');
+            const statusTime = document.getElementById('status-time');
+            const statusImage = document.getElementById('status-image');
+            const statusProgressBars = document.getElementById('status-progress-bars');
+            const statusPrevBtn = document.getElementById('status-prev');
+            const statusNextBtn = document.getElementById('status-next');
+            const statusOptionsBtn = document.getElementById('status-options-btn');
+            const statusMenu = document.getElementById('status-menu');
+            const deleteStatusBtn = document.getElementById('delete-status-btn');
+
+
+            let currentStatusUser = null; let currentStatusIndex = 0; let statusTimer = null;
+            const sampleStatuses = {
+                "Sophia": [ { img: "https://placehold.co/600x800/3cb371/ffffff?text=Good+Morning", time: "2 hours ago", duration: 5000 }, { img: "https://placehold.co/600x800/4682b4/ffffff?text=At+the+Beach", time: "1 hour ago", duration: 5000 } ],
+                "My status": [ { img: "https://placehold.co/600x800/695cfe/ffffff?text=Working+on+PingMe", time: "Just now", duration: 5000 } ]
+            };
+            
+            function closeStatusViewer() {
+                clearTimeout(statusTimer);
+                showMainView('placeholder'); // Go back to placeholder
+                const activeProgress = statusProgressBars.querySelector('.progress.active');
+                if (activeProgress) activeProgress.classList.remove('active');
+            }
+            
+            function playStatus(user, index) {
+                const userStatuses = sampleStatuses[user];
+                if (!userStatuses || index < 0 || index >= userStatuses.length) { closeStatusViewer(); return; }
+                clearTimeout(statusTimer);
+                currentStatusUser = user; currentStatusIndex = index;
+
+                statusOptionsBtn.style.display = (user === "My status") ? 'block' : 'none';
+
+                const status = userStatuses[index];
+                statusUserImg.src = document.querySelector(`.status-link[data-name="${user}"] img`).src;
+                statusUserName.textContent = user; statusTime.textContent = status.time; statusImage.src = status.img;
+                statusProgressBars.innerHTML = '';
+                userStatuses.forEach((s, i) => {
+                    const barDiv = document.createElement('div'); barDiv.className = 'progress-bar';
+                    const progressDiv = document.createElement('div'); progressDiv.className = 'progress';
+                    if (i < index) { progressDiv.style.width = '100%'; } else if (i === index) {
+                        progressDiv.classList.add('active'); progressDiv.style.animationDuration = `${status.duration / 1000}s`;
+                    }
+                    barDiv.appendChild(progressDiv); statusProgressBars.appendChild(barDiv);
+                });
+                statusTimer = setTimeout(() => { playStatus(user, index + 1); }, status.duration);
+            }
+            
+            statusLinks.forEach(link => { 
+                if(link.id === 'add-status-link') return;
+                link.addEventListener('click', () => {
+                    const name = link.dataset.name;
+                    if (sampleStatuses[name] && sampleStatuses[name].length > 0) {
+                        showMainView('status');
+                        playStatus(name, 0);
+                    }
+                }); 
+            });
+            
+            statusNextBtn.addEventListener('click', () => playStatus(currentStatusUser, currentStatusIndex + 1));
+            statusPrevBtn.addEventListener('click', () => playStatus(currentStatusUser, currentStatusIndex - 1));
+            closeStatusBtn.addEventListener('click', closeStatusViewer);
+            statusOptionsBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                statusMenu.classList.toggle('active');
+            });
+            deleteStatusBtn.addEventListener('click', () => {
+                statusMenu.classList.remove('active');
+                if (currentStatusUser === "My status") {
+                    sampleStatuses[currentStatusUser].splice(currentStatusIndex, 1);
+                     if (sampleStatuses[currentStatusUser].length === 0) {
+                         document.querySelector('#add-status-link .my_status').classList.remove('recent');
+                    }
+                    playStatus(currentStatusUser, currentStatusIndex);
+                }
+            });
+            
+            // --- UPLOAD FUNCTIONALITY ---
+            const profilePicInput = document.getElementById('profile-pic-input');
+            const statusPicInput = document.getElementById('status-pic-input');
+            const changePicBtn = document.querySelector('.change-pic-btn');
+            const addStatusLink = document.getElementById('add-status-link');
+
+            changePicBtn.addEventListener('click', () => profilePicInput.click());
+
+            profilePicInput.addEventListener('change', (event) => {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const allProfilePics = document.querySelectorAll('.user-profile-pic');
+                        allProfilePics.forEach(pic => pic.src = e.target.result);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            addStatusLink.addEventListener('click', () => {
+                const name = addStatusLink.dataset.name;
+                // If the user has statuses, view them. Otherwise, prompt to upload.
+                if (sampleStatuses[name] && sampleStatuses[name].length > 0) {
+                    showMainView('status');
+                    playStatus(name, 0);
+                } else {
+                    statusPicInput.click();
+                }
+            });
+
+            statusPicInput.addEventListener('change', (event) => {
+                const file = event.target.files[0];
+                if(file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const newStatus = { img: e.target.result, time: "Just now", duration: 5000 };
+                        if (!sampleStatuses["My status"]) { sampleStatuses["My status"] = []; }
+                        sampleStatuses["My status"].push(newStatus);
+                        addStatusLink.querySelector('.my_status').classList.add('recent');
+                        showMainView('status');
+                        playStatus("My status", sampleStatuses["My status"].length - 1);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // --- DELETE MODAL LOGIC ---
+            const deleteModal = document.getElementById('delete-modal');
+            const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
+            const deleteForMeBtn = document.getElementById('delete-for-me-btn');
+            const deleteForEveryoneBtn = document.getElementById('delete-for-everyone-btn');
+            let messageToDelete = null;
+
+            function showDeleteModal(messageElement) {
+                messageToDelete = messageElement;
+                deleteModal.classList.add('active');
+            }
+            
+            function hideDeleteModal() {
+                deleteModal.classList.remove('active');
+                messageToDelete = null;
+            }
+
+            cancelDeleteBtn.addEventListener('click', hideDeleteModal);
+            deleteModal.addEventListener('click', (e) => (e.target.id === 'delete-modal') && hideDeleteModal());
+
+            deleteForMeBtn.addEventListener('click', () => {
+                if (messageToDelete) {
+                    messageToDelete.remove();
+                }
+                hideDeleteModal();
+            });
+
+            deleteForEveryoneBtn.addEventListener('click', () => {
+                if (messageToDelete) {
+                    // In a real app, this would also send an API call to the server
+                    messageToDelete.remove();
+                }
+                hideDeleteModal();
+            });
+            
+             // --- Toast Notification ---
+            const toast = document.getElementById('toast-notification');
+            let toastTimer;
+            function showToast(message) {
+                clearTimeout(toastTimer);
+                toast.textContent = message;
+                toast.classList.add('show');
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000); // Hide after 3 seconds
+            }
+
+             // Prevent form submission from reloading the page
+            document.querySelectorAll('form').forEach(form => {
+                 form.addEventListener('submit', (event) => {
+                    event.preventDefault();
+                    if(form.closest('#profile-settings-content')) {
+                       showToast("Profile changes saved!");
+                       backButtonProfile.click(); // Go back to main view after saving
+                    } else if (form.closest('#new-contact-content')) {
+                       showToast("Contact saved!");
+                       document.getElementById('back-button-contact').click();
+                    }
+                });
+            })
+            
+            
+            // --- MOBILE MENU ---
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileProfileBtn = document.getElementById('mobile-profile-btn');
+            const mobileDarkmodeBtn = document.getElementById('mobile-darkmode-btn');
+            const mobileSettingsBtn = document.getElementById('mobile-settings-btn');
+            const mobileNewGroupBtn = document.getElementById('mobile-new-group');
+            const mobileNewContactBtn = document.getElementById('mobile-new-contact');
+            
+            mobileMenuBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                mobileMenu.classList.toggle('active');
+            });
+            mobileProfileBtn.addEventListener('click', () => {
+                mobileMenu.classList.remove('active');
+                profileButton.click();
+            });
+            mobileDarkmodeBtn.addEventListener('click', () => {
+                mobileMenu.classList.remove('active');
+                toggleDarkMode();
+            });
+             mobileSettingsBtn.addEventListener('click', () => {
+                mobileMenu.classList.remove('active');
+                settingsButton.click();
+            });
+             mobileNewGroupBtn.addEventListener('click', () => {
+                mobileMenu.classList.remove('active');
+                showPanel(newGroupPanel);
+            });
+            mobileNewContactBtn.addEventListener('click', () => {
+                mobileMenu.classList.remove('active');
+                showPanel(newContactPanel);
+            });
+
+
+            // --- NEW CONTACT & GROUP ---
+            const newChatBtn = document.getElementById('new-chat-btn');
+            const newChatMenu = document.getElementById('new-chat-menu');
+            const newContactBtn = document.getElementById('menu-new-contact');
+            const newGroupBtn = document.getElementById('menu-new-group');
+            const newContactPanel = document.getElementById('new-contact-content');
+            const newGroupPanel = document.getElementById('new-group-content');
+            const backBtnContact = document.getElementById('back-button-contact');
+            const backBtnGroup = document.getElementById('back-button-group');
+
+             newChatBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                newChatMenu.classList.toggle('active');
+            });
+
+            newContactBtn.addEventListener('click', () => {
+                newChatMenu.classList.remove('active');
+                showPanel(newContactPanel);
+            });
+
+            newGroupBtn.addEventListener('click', () => {
+                newChatMenu.classList.remove('active');
+                showPanel(newGroupPanel);
+            });
+            
+            backBtnContact.addEventListener('click', showMainTabs);
+            backBtnGroup.addEventListener('click', showMainTabs);
+            
+            // --- MOBILE CHAT VIEW NAVIGATION ---
+            document.querySelectorAll('.mobile-back-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    container.classList.remove('mobile-chat-active');
+                });
+            });
+
+            // --- NEW: LOGIC FOR CONTACTS HUB ---
+            const sampleContacts = {
+                requests: [
+                    { id: 101, name: "Olivia", img: "https://placehold.co/50x50/ff69b4/ffffff?text=O" },
+                    { id: 102, name: "David (Work)", img: "https://placehold.co/50x50/1e90ff/ffffff?text=D" }
+                ],
+                suggestions: [
+                    { id: 201, name: "Noah", img: "https://placehold.co/50x50/8a2be2/ffffff?text=N" },
+                    { id: 202, name: "Emma", img: "https://placehold.co/50x50/ff4500/ffffff?text=E" }
+                ],
+                friends: [
+                    { id: 1, name: "Liam", img: "https://placehold.co/50x50/ffa500/ffffff?text=L" },
+                    { id: 2, name: "Sophia", img: "https://placehold.co/50x50/3cb371/ffffff?text=S" }
+                ],
+                blocked: [
+                    { id: 301, name: "James", img: "https://placehold.co/50x50/708090/ffffff?text=J" }
+                ]
+            };
+
+            const contactCategories = document.querySelectorAll('.contact-category');
+            const contactListContainer = document.getElementById('contact-list-container');
+            const contactListTitle = document.getElementById('contact-list-title');
+
+            function renderContactList(category) {
+                contactListContainer.innerHTML = ''; // Clear previous list
+                const users = sampleContacts[category] || [];
+                let title = "Contacts";
+
+                users.forEach(user => {
+                    const li = document.createElement('li');
+                    li.className = 'contact-item';
+                    
+                    let actionButtons = '';
+                    switch (category) {
+                        case 'requests':
+                            title = "Friend Requests";
+                            actionButtons = `
+                                <button class="btn-action btn-accept" data-id="${user.id}">Accept</button>
+                                <button class="btn-action btn-decline" data-id="${user.id}">Decline</button>`;
+                            break;
+                        case 'suggestions':
+                            title = "Suggestions";
+                            actionButtons = `<button class="btn-action" data-id="${user.id}">Send Request</button>`;
+                            break;
+                        case 'friends':
+                            title = "Friends";
+                            actionButtons = `<button class="btn-action btn-decline" data-id="${user.id}">Unfriend</button>`;
+                            break;
+                        case 'blocked':
+                            title = "Blocked Users";
+                            actionButtons = `<button class="btn-action" data-id="${user.id}">Unblock</button>`;
+                            break;
+                    }
+
+                    li.innerHTML = `
+                        <img src="${user.img}" alt="${user.name}'s profile picture" class="chat-img" />
+                        <div class="contact-item-info">
+                            <h4>${user.name}</h4>
+                        </div>
+                        <div class="contact-item-actions">${actionButtons}</div>
+                    `;
+                    contactListContainer.appendChild(li);
+                });
+
+                contactListTitle.textContent = title;
+                addContactActionListeners(category);
+            }
+
+            function addContactActionListeners(category) {
+                contactListContainer.querySelectorAll('.btn-action').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        e.stopPropagation(); // Prevent the main section from closing on mobile
+                        const userId = parseInt(e.target.dataset.id, 10);
+                        const userIndex = sampleContacts[category].findIndex(u => u.id === userId);
+                        if(userIndex === -1) return;
+                        const user = sampleContacts[category][userIndex];
+
+                        if (e.target.classList.contains('btn-accept')) {
+                            sampleContacts.friends.push(user);
+                            sampleContacts.requests.splice(userIndex, 1);
+                            showToast(`You and ${user.name} are now friends.`);
+                        } else if (e.target.classList.contains('btn-decline')) {
+                            sampleContacts[category].splice(userIndex, 1);
+                             showToast(`Request from ${user.name} declined.`);
+                        } else if (button.textContent === 'Send Request') {
+                            sampleContacts.suggestions.splice(userIndex, 1);
+                            showToast(`Friend request sent to ${user.name}.`);
+                        } else if (button.textContent === 'Unblock') {
+                            sampleContacts.blocked.splice(userIndex, 1);
+                            showToast(`${user.name} has been unblocked.`);
+                        } else if (button.textContent === 'Unfriend') {
+                            sampleContacts.friends.splice(userIndex, 1);
+                            showToast(`${user.name} has been unfriended.`);
+                        }
+                        
+                        renderContactList(category);
+                    });
+                });
+            }
+
+            contactCategories.forEach(categoryEl => {
+                categoryEl.addEventListener('click', () => {
+                    const category = categoryEl.dataset.category;
+                    renderContactList(category);
+                    showMainView('contacts');
+                    
+                    if (window.innerWidth <= 768) {
+                        container.classList.add('mobile-chat-active');
+                    }
+                });
+            });
+
+
+        });
+    </script>
+</body>
+</html>
+" and am asking a follow up question.
+can you make the contact section better looking
+

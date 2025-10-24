@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Group Management Panel</title>
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+  <style>
+    /* ===== GENERAL STYLES ===== */
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+
+    .profile-panel {
+      width: 600px;
+      margin: auto;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+
+    .profile-header {
+      display: flex;
+      align-items: center;
+      padding: 15px 20px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .profile-header h3 {
+      margin: 0 0 0 10px;
+    }
+
+    .back-btn, .btn-action {
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-size: 16px;
+      padding: 5px 10px;
+    }
+
+    .btn-action i {
+      margin-right: 5px;
+    }
+
+    .panel-body-styled {
+      max-height: 600px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-content-fixed {
+      padding: 15px 20px;
+      border-bottom: 1px solid #ddd;
+      background: #fafafa;
+    }
+
+    .panel-content-scrollable {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .modal-section {
+      margin-bottom: 15px;
+    }
+
+    .detail-item {
+      margin-bottom: 10px;
+    }
+
+    .detail-item label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .panel-button {
+      border: none;
+      padding: 8px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+
+    .panel-button.primary { background: #007bff; color: #fff; }
+    .panel-button.secondary { background: #f0f0f0; color: #333; }
+    .panel-button.danger { background: #dc3545; color: #fff; }
+
+    .panel-button:hover {
+      opacity: 0.9;
+    }
+
+    .members-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .members-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .members-list li {
+      padding: 8px 10px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .modal-actions-container {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .danger-zone h4 {
+      margin: 0 0 5px 0;
+      color: #dc3545;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div id="group-management-panel" class="profile-panel">
+    <div class="profile-header">
+      <button id="back-from-group-management" class="back-btn" aria-label="Go back">
+        <i class="bx bx-left-arrow-alt"></i>
+      </button>
+      <h3>Group Info</h3>
+      <button id="edit-panel-btn" class="btn-action" style="margin-left: auto;">
+        <i class="bx bx-pencil"></i> Edit
+      </button>
+    </div>
+
+    <div class="profile-body panel-body-styled">
+      <div class="panel-content-fixed">
+        <div id="group-details-container" class="modal-section">
+          <div class="view-mode">
+            <div class="detail-item">
+              <label>Group Name</label>
+              <p id="view-group-name">My Awesome Group</p>
+            </div>
+            <div class="detail-item">
+              <label>Description</label>
+              <p id="view-group-description">This is a description of the group.</p>
+            </div>
+          </div>
+          <form id="edit-group-form" class="edit-mode profile-form" style="display: none;">
+            <div class="form-group">
+              <label for="edit-group-name">Group Name</label>
+              <input type="text" id="edit-group-name" value="My Awesome Group"/>
+            </div>
+            <div class="form-group">
+              <label for="edit-group-description">Description</label>
+              <textarea id="edit-group-description" rows="2">This is a description of the group.</textarea>
+            </div>
+            <div class="form-group">
+              <label for="edit-group-img">Group Image URL</label>
+              <input type="text" id="edit-group-img" />
+            </div>
+
+            <div class="form-actions">
+              <button type="button" id="cancel-edit-group-btn" class="panel-button secondary">Cancel</button>
+              <button type="submit" class="save-btn panel-button primary">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="panel-content-scrollable">
+        <div class="modal-section">
+          <div class="members-header">
+            <h4>Members</h4>
+            <div class="admin-controls">
+              <button id="open-add-members-modal-btn" class="panel-button primary">
+                <i class="bx bx-user-plus"></i> Add Members
+              </button>
+            </div>
+          </div>
+          <ul id="group-members-list" class="members-list">
+            <li>John Doe</li>
+            <li>Jane Smith</li>
+            <li>Mike Johnson</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel-content-fixed">
+        <div class="modal-actions-container">
+          <div class="modal-section">
+            <button id="leave-group-btn" class="panel-button danger">
+              <i class="bx bx-log-out"></i> Leave Group
+            </button>
+          </div>
+          <div class="admin-controls">
+            <div class="danger-zone modal-section">
+              <h4>Danger Zone</h4>
+              <p>This action is permanent.</p>
+              <button id="delete-group-btn" class="panel-button danger">
+                <i class="bx bx-trash"></i> Delete Group
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== JS FUNCTIONALITY =====
+
+    const editBtn = document.getElementById('edit-panel-btn');
+    const cancelBtn = document.getElementById('cancel-edit-group-btn');
+    const editForm = document.getElementById('edit-group-form');
+    const viewMode = document.querySelector('.view-mode');
+
+    const viewName = document.getElementById('view-group-name');
+    const viewDescription = document.getElementById('view-group-description');
+
+    const editName = document.getElementById('edit-group-name');
+    const editDescription = document.getElementById('edit-group-description');
+
+    // Toggle Edit Mode
+    editBtn.addEventListener('click', () => {
+      viewMode.style.display = 'none';
+      editForm.style.display = 'block';
+    });
+
+    // Cancel Edit
+    cancelBtn.addEventListener('click', () => {
+      editForm.style.display = 'none';
+      viewMode.style.display = 'block';
+      editName.value = viewName.textContent;
+      editDescription.value = viewDescription.textContent;
+    });
+
+    // Save Changes
+    editForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      viewName.textContent = editName.value;
+      viewDescription.textContent = editDescription.value;
+      editForm.style.display = 'none';
+      viewMode.style.display = 'block';
+    });
+
+    // Dummy Add Members Button
+    const addMembersBtn = document.getElementById('open-add-members-modal-btn');
+    addMembersBtn.addEventListener('click', () => {
+      alert('Add Members Modal Opened!');
+    });
+
+    // Leave Group Button
+    const leaveBtn = document.getElementById('leave-group-btn');
+    leaveBtn.addEventListener('click', () => {
+      alert('You left the group.');
+    });
+
+    // Delete Group Button
+    const deleteBtn = document.getElementById('delete-group-btn');
+    deleteBtn.addEventListener('click', () => {
+      const confirmDelete = confirm('Are you sure you want to delete this group? This cannot be undone.');
+      if(confirmDelete){
+        alert('Group deleted.');
+      }
+    });
+
+  </script>
+</body>
+</html>
